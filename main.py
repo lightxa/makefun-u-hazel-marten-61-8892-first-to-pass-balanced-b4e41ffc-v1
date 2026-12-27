@@ -26,10 +26,16 @@ _FALSE = b"false\n"
 
 def line_is_balanced(line: bytes) -> bool:
     """True when the brackets in one line pair up in reverse order."""
+    brackets = line.translate(None, _DELETE)
+    if len(brackets) % 2:
+        # Every opener needs exactly one closer, so a balanced line
+        # always has an even bracket count; an odd count is hopeless
+        # and can be rejected without running the stack loop at all.
+        return False
     stack = bytearray()  # expected closing byte for each open bracket
     append = stack.append
     pop = stack.pop
-    for c in line.translate(None, _DELETE):
+    for c in brackets:
         if c == 40:  # (
             append(41)  # )
         elif c == 91:  # [
